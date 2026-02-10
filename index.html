@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الحضور - مدرسة أنس بن مالك</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Toastify -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <!-- Chart.js -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .school-logo img {
+            width: 100%; 
+            height: 100%; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #6c47e6, #4cc9f0); 
+            padding: 10px; 
+            box-shadow: 0 8px 32px rgba(108, 71, 230, 0.3);
+        }
+        
+        /* تحسينات إضافية */
+        .login-sidebar {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-sidebar::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" opacity="0.05"><path d="M0,0 L100,0 L100,100 L0,100 Z" fill="white"/></svg>');
+            background-size: 200px;
+            opacity: 0.03;
+            animation: float 30s infinite linear;
+        }
+        
+        .login-sidebar-content {
+            position: relative;
+            z-index: 2;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .features-list {
+            margin: 2rem 0;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6c47e6, #4cc9f0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        /* تحسينات للوضع الداكن */
+        [data-theme="dark"] {
+            --primary-color: #6c47e6;
+            --primary-dark: #5a3cc9;
+            --secondary-color: #4cc9f0;
+            --light-color: #1e293b;
+            --dark-color: #f8fafc;
+            --gray-100: #0f172a;
+            --gray-200: #1e293b;
+            --gray-300: #334155;
+        }
+        
+        /* تحسينات للجوال */
+        @media (max-width: 768px) {
+            .login-sidebar {
+                display: none;
+            }
+            
+            .login-container {
+                margin: 1rem;
+                padding: 2rem;
+            }
+            
+            .school-logo {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .school-name {
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* تحسينات للأجهزة اللوحية */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .login-container {
+                max-width: 450px;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/x-icon" href="https://cdn-icons-png.flaticon.com/512/2237/2237288.png">
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loader">
+                <div class="loader-circle"></div>
+                <div class="loader-text">جاري تحميل النظام...</div>
+            </div>
+            <div class="loading-info">
+                <h1>مدرسة أنس بن مالك</h1>
+                <p>نظام إدارة الحضور والغياب المتطور</p>
+                <div class="loading-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-screen" class="login-screen hidden">
+        <div class="login-container animate-fadeInUp">
+            <div class="login-header">
+                <div class="school-logo">
+                    <img src="school-logo.png" alt="شعار المدرسة" 
+                         style="width: 120px; height: 120px; border-radius: 50%; 
+                                background: #6c47e6; box-shadow: 0 2px 8px #0001; 
+                                object-fit: contain; border: 4px solid white;" 
+<img src="images/school.png" 
+alt="مدرسة"
+onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%236c47e6/><text x=%2250%22 y=%2250%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22white%22 font-size=%2224%22>مدرسة</text></svg>'">
+                </div>
+                <h1 class="school-name">مدرسة أنس بن مالك</h1>
+                <p class="school-motto">نظام إدارة الحضور الذكي</p>
+                <div class="login-stats">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="total-students-count">0</h3>
+                                <p>إجمالي الطلاب</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="total-teachers-count">0</h3>
+                                <p>إجمالي المعلمين</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="today-attendance">0</h3>
+                                <p>حضور اليوم</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-content">
+                <div style="text-align:center; margin-bottom: 20px;">
+                    <button id="absence-btn" class="btn-primary" style="font-size: 1.2em; padding: 12px 30px;">
+                        <i class="fas fa-user-times"></i> تسجيل الغيابات
+                    </button>
+                </div>
+                
+                <div class="login-tabs">
+                    <button class="tab-btn active" data-tab="admin">
+                        <i class="fas fa-user-shield"></i> تسجيل دخول المدير
+                    </button>
+                    <button class="tab-btn" data-tab="teacher">
+                        <i class="fas fa-chalkboard-teacher"></i> تسجيل دخول المعلم
+                    </button>
+                </div>
+
+                <div id="admin-login" class="login-form active">
+                    <form id="admin-login-form">
+                        <div class="form-group">
+                            <label for="admin-username">
+                                <i class="fas fa-user"></i> اسم المستخدم
+                            </label>
+                            <input type="text" id="admin-username" class="form-control" 
+                                   placeholder="أدخل اسم المستخدم" required 
+                                   value="admin@ansbinmalik.edu">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-password">
+                                <i class="fas fa-lock"></i> كلمة المرور
+                            </label>
+                            <div class="password-input">
+                                <input type="password" id="admin-password" class="form-control" 
+                                       placeholder="أدخل كلمة المرور" required 
+                                       value="admin123">
+                                <button type="button" class="show-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="remember-me" checked>
+                                <span>تذكرني</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary login-btn">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                    </form>
+                </div>
+
+                <div id="teacher-login" class="login-form">
+                    <div class="teacher-search">
+                        <div class="form-group">
+                            <label for="teacher-search">
+                                <i class="fas fa-search"></i> بحث عن المعلم
+                            </label>
+                            <input type="text" id="teacher-search" class="form-control" 
+                                   placeholder="ابحث باسم المعلم...">
+                        </div>
+                    </div>
+                    
+                    <div class="teachers-list">
+                        <!-- سيتم تعبئتها بالمعلمين -->
+                    </div>
+                    
+                    <div class="ai-insight">
+                        <div class="ai-header">
+                            <i class="fas fa-robot"></i>
+                            <h4>تحليل الذكاء الاصطناعي</h4>
+                        </div>
+                        <p id="ai-insight-text">جاري تحليل البيانات...</p>
+                    </div>
+                </div>
+
+                <div class="login-footer">
+                    <div class="datetime-widget">
+                        <div class="time" id="login-current-time">--:--:--</div>
+                        <div class="date" id="login-current-date">-- --- ----</div>
+                    </div>
+                    <p class="version">الإصدار 3.0.0</p>
+                    <p class="copyright">© 2024 مدرسة أنس بن مالك. جميع الحقوق محفوظة.</p>
+                    <p class="support">
+                        <i class="fas fa-headset"></i>
+                        للدعم الفني: <a href="tel:+966500000000">+966 50 000 0000</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-sidebar">
+            <div class="login-sidebar-content">
+                <div class="system-info">
+                    <h3><i class="fas fa-star"></i> مميزات النظام</h3>
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>وقت حقيقي</h4>
+                                <p>تحديثات فورية لجميع المستخدمين</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>تقارير ذكية</h4>
+                                <p>تحليل بيانات متقدم وإحصائيات</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>تصميم متجاوب</h4>
+                                <p>يعمل على جميع الأجهزة</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>أمن متكامل</h4>
+                                <p>حماية بيانات المستخدمين</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-tip">
+                    <h4><i class="fas fa-lightbulb"></i> نصيحة سريعة</h4>
+                    <p>يمكنك استخدام زر "تسجيل الغيابات" للانتقال المباشر إلى صفحة تسجيل الحضور دون تسجيل دخول.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="main-app" class="main-app hidden">
+        <!-- الشريط الجانبي -->
+        <div id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="school-info">
+                    <div class="school-avatar">
+                        <img src="school-logo.png" alt="شعار المدرسة" 
+                             style="width: 50px; height: 50px; border-radius: 50%; 
+                                    background: #6c47e6; box-shadow: 0 2px 8px #0001; 
+                                    object-fit: contain;" 
+                             onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect width=\"100\" height=\"100\" fill=\"%236c47e6\"/><text x=\"50\" y=\"50\" text-anchor=\"middle\" dy=\".3em\" fill=\"white\" font-size=\"16\">م</text></svg>'">
+                    </div>
+                    <div class="school-details">
+                        <h2 class="school-name">أنس بن مالك</h2>
+                        <p class="system-name">إدارة الحضور</p>
+                    </div>
+                </div>
+                <button id="menu-toggle" class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <h3 class="user-name">مدير النظام</h3>
+                    <p class="user-role">مدير النظام</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>لوحة التحكم</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="attendance">
+                            <i class="fas fa-check-circle"></i>
+                            <span>تسجيل الحضور</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="records">
+                            <i class="fas fa-history"></i>
+                            <span>سجلات الحضور</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="reports">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>التقارير والإحصائيات</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="students">
+                            <i class="fas fa-user-graduate"></i>
+                            <span>الطلاب</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="teachers">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>المعلمون</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="classes">
+                            <i class="fas fa-school"></i>
+                            <span>الصفوف الدراسية</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="users">
+                            <i class="fas fa-user-cog"></i>
+                            <span>المستخدمون</span>
+                        </a>
+                    </li>
+                    <li class="admin-only">
+                        <a href="#" class="nav-link" data-page="settings">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>إعدادات النظام</span>
+                        </a>
+                    </li>
+                    <li class="admin-only">
+                        <a href="#" class="nav-link" data-page="backup">
+                            <i class="fas fa-database"></i>
+                            <span>النسخ الاحتياطي</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+                <div class="theme-toggle">
+                    <button id="theme-toggle" class="theme-btn">
+                        <i class="fas fa-moon"></i>
+                        <span>الوضع الداكن</span>
+                    </button>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">متصل</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <!-- شريط العنوان العلوي -->
+            <header class="main-header">
+                <div class="header-left">
+                    <div id="breadcrumb" class="breadcrumb">
+                        <a href="#dashboard" onclick="navigateTo('dashboard'); return false;">الرئيسية</a>
+                        <i class="fas fa-chevron-left"></i>
+                        <span>لوحة التحكم</span>
+                    </div>
+                    <h1 id="current-page" class="page-title">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>لوحة التحكم</span>
+                    </h1>
+                </div>
+
+                <div class="header-right">
+                    <div class="datetime-display">
+                        <div class="time" id="app-current-time">--:--:--</div>
+                        <div class="date" id="app-current-date">-- --- ----</div>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <button class="notification-btn" id="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" id="notification-badge">0</span>
+                        </button>
+                        
+                        <div class="notifications-panel hidden" id="notifications-panel">
+                            <div class="notifications-header">
+                                <h4>الإشعارات</h4>
+                                <button class="mark-all-read">
+                                    <i class="fas fa-check-double"></i>
+                                    تعليم الكل كمقروء
+                                </button>
+                            </div>
+                            <div class="notifications-list" id="notifications-list">
+                                <div class="notification-item">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-info-circle"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <p>مرحباً بك في نظام إدارة الحضور</p>
+                                        <small>قبل لحظات</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- الصفحات -->
+            <div class="pages-container">
+                <!-- لوحة التحكم -->
+                <div id="dashboard-page" class="page active">
+                    <div class="dashboard-content">
+                        <!-- سيتم تحميله ديناميكياً -->
+                    </div>
+                </div>
+
+                <!-- تسجيل الحضور -->
+                <div id="attendance-page" class="page">
+                    <!-- سيتم تحميله ديناميكياً -->
+                </div>
+
+                <!-- سجلات الحضور -->
+                <div id="records-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <h2>سجلات الحضور</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستتيح لك عرض سجلات الحضور السابقة والبحث فيها</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- التقارير والإحصائيات -->
+                <div id="reports-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h2>التقارير والإحصائيات</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستوفر تقارير تفصيلية وإحصائيات متقدمة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الطلاب -->
+                <div id="students-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <h2>إدارة الطلاب</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستمكنك من إدارة بيانات الطلاب بشكل كامل</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المعلمون -->
+                <div id="teachers-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <h2>إدارة المعلمين</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستمكنك من إدارة بيانات المعلمين بشكل كامل</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الصفوف الدراسية -->
+                <div id="classes-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-school"></i>
+                            </div>
+                            <h2>الصفوف الدراسية</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستمكنك من إدارة الصفوف الدراسية</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المستخدمون -->
+                <div id="users-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                            <h2>إدارة المستخدمين</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستمكنك من إدارة حسابات المستخدمين</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إعدادات النظام -->
+                <div id="settings-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            <h2>إعدادات النظام</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستمكنك من تعديل إعدادات النظام</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- النسخ الاحتياطي -->
+                <div id="backup-page" class="page">
+                    <div class="page-content">
+                        <div class="empty-page">
+                            <div class="school-logo">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h2>النسخ الاحتياطي</h2>
+                            <p>هذه الصفحة قيد التطوير</p>
+                            <p>ستمكنك من إدارة النسخ الاحتياطية</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- ملفات JavaScript الخاصة بالتطبيق -->
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="init-firebase-data.js"></script>
+    <script type="module" src="script.js"></script>
+    
+    <script>
+        // تهيئة السمة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('abm_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            // تحديث أيقونة السمة
+            const themeIcon = document.querySelector('#theme-toggle i');
+            const themeText = document.querySelector('#theme-toggle span');
+            
+            if (savedTheme === 'dark') {
+                if (themeIcon) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                }
+                if (themeText) {
+                    themeText.textContent = 'الوضع الفاتح';
+                }
+            }
+        });
+        
+        // محاكاة شريط التقدم أثناء التحميل
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += 5;
+            const progressFill = document.querySelector('.progress-fill');
+            const progressText = document.querySelector('.progress-text');
+            
+            if (progressFill && progressText) {
+                progressFill.style.width = progress + '%';
+                progressText.textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                }
+            }
+        }, 100);
+    </script>
+</body>
+</html>
